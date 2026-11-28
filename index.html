@@ -1,90 +1,373 @@
-<!doctype html>
+
+
+<!DOCTYPE html>
+
 <html lang="en">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChinaProfit AI — Landed Cost & Profit Calculator</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ChinaProfit AI — Profit Calculator</title>
+
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f5f7fb}
-*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:28px 18px 60px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
-.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.brand span{color:#3478f6}
-.pill{font-size:12px;color:#2762c8;background:#e8f0ff;padding:7px 10px;border-radius:99px}
-h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:12px 0}
-.sub{color:#647087;max-width:680px;line-height:1.55;margin-bottom:24px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
-.card{background:white;border:1px solid #e5eaf2;border-radius:18px;padding:20px;box-shadow:0 8px 28px #1a31500a}
-h2{font-size:17px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-label{display:block;font-size:12px;color:#667187;margin-bottom:6px}
-input,select{width:100%;border:1px solid #dce3ee;border-radius:10px;padding:11px 12px;font:inherit;color:#172033;background:#fff}
-input:focus,select:focus{outline:2px solid #c9dcff;border-color:#6d9fff}
-.field.full{grid-column:1/-1}.hint{font-size:11px;color:#8993a5;margin-top:5px}
-button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer;background:#246bfd;color:#fff}
-button.secondary{background:#edf2fa;color:#34425b}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
-.result{background:#10213d;color:white;border-radius:16px;padding:18px;margin-bottom:14px}
-.result small{color:#b8c8e2}.big{font-size:34px;font-weight:800;margin:5px 0}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.metric{background:#f5f7fb;border-radius:12px;padding:12px}.metric span{display:block;color:#778197;font-size:11px}.metric strong{font-size:18px;display:block;margin-top:5px}
-.note{font-size:12px;color:#7b8598;line-height:1.5;margin-top:12px}
-.history{margin-top:18px}.history table{width:100%;border-collapse:collapse;font-size:13px}.history th,.history td{text-align:left;padding:9px 6px;border-bottom:1px solid #edf0f5}
-footer{font-size:12px;color:#8a94a6;margin-top:24px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.wrap{padding:20px 13px 45px}}
-@media(max-width:430px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}}
-</style></head>
-<body><main class="wrap">
-<header><div class="brand">China<span>Profit</span> AI</div><div class="pill">MVP · Free calculator</div></header>
-<h1>Know your real profit before you buy.</h1>
-<p class="sub">Calculate landed cost, marketplace fees, break-even price and estimated profit for products sourced from China.</p>
+
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--line:#293650;--text:#eef3ff;--muted:#9ba9c2;--accent:#7c9cff;--green:#4ade80}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+
+main{max-width:1050px;margin:auto;padding:28px 18px}
+
+header{margin-bottom:24px}
+
+h1{font-size:30px;margin:0 0 8px}
+
+p{color:var(--muted);line-height:1.5}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+
+h2{font-size:18px;margin:0 0 16px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#0d1527;color:white;font-size:15px}
+
+button{border:0;border-radius:9px;padding:12px 16px;background:var(--accent);color:#081126;font-weight:bold;cursor:pointer}
+
+button.secondary{background:#293650;color:white}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+
+.metric{background:#0d1527;border:1px solid var(--line);border-radius:12px;padding:16px}
+
+.metric span{display:block;color:var(--muted);font-size:13px;margin-bottom:9px}
+
+.metric strong{font-size:23px;overflow-wrap:anywhere}
+
+.good{color:var(--green)}
+
+table{width:100%;border-collapse:collapse;margin-top:14px}
+
+td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+
+small{color:var(--muted)}
+
+@media(max-width:500px){h1{font-size:25px}.panel{padding:15px}}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<header>
+
+<h1>ChinaProfit AI</h1>
+
+<p>Calculate your real product costs, marketplace fees and profit when sourcing from China.</p>
+
+</header>
+
+<section class="panel">
+
+<h2>Currency rates</h2>
+
 <div class="grid">
-<section class="card"><h2>Product & sourcing costs</h2>
-<div class="fields">
-<div class="field full"><label>Product name</label><input id="name" value="Sample product" placeholder="e.g. Wireless earbuds"></div>
-<div class="field"><label>Purchase price (CNY / unit)</label><input id="purchase" type="number" min="0" step=".01" value="35"></div>
-<div class="field"><label>Purchase exchange rate (USD per CNY)</label><input id="fx" type="number" min="0" step=".000001" value="0.138"></div>
-<div class="field"><label>Shipping (CNY / unit)</label><input id="shipping" type="number" min="0" step=".01" value="8"></div>
-<div class="field"><label>Shipping exchange rate (USD per CNY)</label><input id="shipfx" type="number" min="0" step=".000001" value="0.138"></div>
-<div class="field"><label>Customs & import (USD / unit)</label><input id="customs" type="number" min="0" step=".01" value="0.5"></div>
-<div class="field"><label>Other costs (USD / unit)</label><input id="other" type="number" min="0" step=".01" value="0.3"></div>
-<div class="field"><label>Selling price (USD)</label><input id="price" type="number" min="0" step=".01" value="19.99"></div>
-<div class="field"><label>Marketplace fee (%)</label><input id="fee" type="number" min="0" max="100" step=".1" value="15"></div>
-<div class="field"><label>Advertising cost (%)</label><input id="ads" type="number" min="0" max="100" step=".1" value="8"></div>
-<div class="field"><label>Other selling costs (%)</label><input id="sellcost" type="number" min="0" max="100" step=".1" value="2"></div>
-<div class="field"><label>Units in order (for total)</label><input id="units" type="number" min="1" step="1" value="100"></div>
-</div><div class="actions"><button id="save">Save scenario</button><button class="secondary" id="csv">Export CSV</button><button class="secondary" id="reset">Reset example</button></div>
+
+<div><label>Purchase currency</label><select id="currency"><option value="CNY">CNY — Chinese Yuan</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="RUB">RUB — Russian Ruble</option></select></div>
+
+<div><label>Exchange rate (USD per currency unit)</label><input id="rate" type="number" value="0.138" step="0.000001"></div>
+
+</div>
+
+<div class="actions">
+
+<button id="refresh" class="secondary">Refresh live rates</button>
+
+<small id="rateStatus">Manual rate active</small>
+
+</div>
+
 </section>
-<aside class="card"><h2>Profit estimate</h2>
-<div class="result"><small>Estimated net profit per unit</small><div class="big" id="profit">$0.00</div><small id="status">Based on your inputs</small></div>
-<div class="metrics">
+
+<section class="panel">
+
+<h2>Product costs</h2>
+
+<div class="grid">
+
+<div><label>Product purchase price</label><input id="purchase" type="number" value="35" min="0" step="0.01"></div>
+
+<div><label>Shipping per unit</label><input id="shipping" type="number" value="8" min="0" step="0.01"></div>
+
+<div><label>Customs / import per unit (USD)</label><input id="customs" type="number" value="0.5" min="0" step="0.01"></div>
+
+<div><label>Other costs per unit (USD)</label><input id="other" type="number" value="0.3" min="0" step="0.01"></div>
+
+<div><label>Selling price (USD)</label><input id="selling" type="number" value="19.99" min="0" step="0.01"></div>
+
+<div><label>Marketplace fee (%)</label><input id="marketFee" type="number" value="15" min="0" max="100" step="0.1"></div>
+
+<div><label>Payment fee (%)</label><input id="paymentFee" type="number" value="3" min="0" max="100" step="0.1"></div>
+
+<div><label>Advertising (%)</label><input id="ads" type="number" value="7" min="0" max="100" step="0.1"></div>
+
+<div><label>Other selling fees (%)</label><input id="otherFee" type="number" value="0" min="0" max="100" step="0.1"></div>
+
+<div><label>Order quantity</label><input id="quantity" type="number" value="100" min="1" step="1"></div>
+
+</div>
+
+<div class="actions">
+
+<button id="calculate">Calculate profit</button>
+
+<button id="save" class="secondary">Save scenario</button>
+
+<button id="export" class="secondary">Export CSV</button>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<h2>Profit analysis</h2>
+
+<div class="results">
+
 <div class="metric"><span>Landed cost / unit</span><strong id="landed">$0.00</strong></div>
-<div class="metric"><span>Net margin</span><strong id="margin">0%</strong></div>
-<div class="metric"><span>ROI on landed cost</span><strong id="roi">0%</strong></div>
-<div class="metric"><span>Break-even price</span><strong id="breakeven">$0.00</strong></div>
-<div class="metric"><span>Net profit · order</span><strong id="total">$0.00</strong></div>
-<div class="metric"><span>Revenue · order</span><strong id="revenue">$0.00</strong></div>
-</div><p class="note">Estimates only. Confirm exchange rates, taxes, customs, shipping, returns and marketplace fees before purchasing. This MVP does not provide financial, tax or legal advice.</p>
-</aside></div>
-<section class="card history"><h2>Saved scenarios (this device)</h2><div id="history">No saved scenarios yet.</div></section>
-<footer>ChinaProfit AI · MVP v0.3 · Calculations are performed locally in your browser. No data is uploaded.</footer>
+
+<div class="metric"><span>Fees / unit</span><strong id="fees">$0.00</strong></div>
+
+<div class="metric"><span>Net profit / unit</span><strong id="profit">$0.00</strong></div>
+
+<div class="metric"><span>Profit margin</span><strong id="margin">0%</strong></div>
+
+<div class="metric"><span>ROI</span><strong id="roi">0%</strong></div>
+
+<div class="metric"><span>Break-even price</span><strong id="breakEven">$0.00</strong></div>
+
+<div class="metric"><span>Total order profit</span><strong id="totalProfit">$0.00</strong></div>
+
+<div class="metric"><span>Total revenue</span><strong id="revenue">$0.00</strong></div>
+
+</div>
+
+<p id="warning"></p>
+
+</section>
+
+<section class="panel">
+
+<h2>Saved scenarios</h2>
+
+<div id="history"><small>No saved scenarios yet.</small></div>
+
+</section>
+
+<footer><small>ChinaProfit AI MVP · Exchange rates are reference rates, not guaranteed bank or payment-provider quotes.</small></footer>
+
 </main>
+
 <script>
-const ids=['name','purchase','fx','shipping','shipfx','customs','other','price','fee','ads','sellcost','units'];
-const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), money=n=>'$'+n.toFixed(2);
+
+const $=id=>document.getElementById(id);
+
+const ids=['currency','rate','purchase','shipping','customs','other','selling','marketFee','paymentFee','ads','otherFee','quantity'];
+
+let lastResult={};
+
+function num(id){return Math.max(0,Number($(id).value)||0)}
+
+function money(n){return '$'+n.toFixed(2)}
+
 function calculate(){
- const landed=num('purchase')*num('fx')+num('shipping')*num('shipfx')+num('customs')+num('other');
- const variable=num('fee')+num('ads')+num('sellcost'), price=num('price');
- const net=price*(1-variable/100)-landed, margin=price?net/price*100:0, roi=landed?net/landed*100:0;
- const be=(100-variable)>0?landed/(1-variable/100):0, units=Math.max(1,num('units'));
- $('profit').textContent=money(net);$('landed').textContent=money(landed);$('margin').textContent=margin.toFixed(1)+'%';
- $('roi').textContent=roi.toFixed(1)+'%';$('breakeven').textContent=money(be);$('total').textContent=money(net*units);$('revenue').textContent=money(price*units);
- $('status').textContent=net>=0?'Estimated profit':'Estimated loss — review costs or price';
- return {landed,net,margin,roi,be,units,price};
+
+ const rate=num('rate'),purchase=num('purchase'),shipping=num('shipping');
+
+ const landed=(purchase+shipping)*rate+num('customs')+num('other');
+
+ const selling=num('selling');
+
+ const feePercent=num('marketFee')+num('paymentFee')+num('ads')+num('otherFee');
+
+ const fees=selling*feePercent/100;
+
+ const profit=selling-fees-landed;
+
+ const margin=selling?profit/selling*100:0;
+
+ const roi=landed?profit/landed*100:0;
+
+ const breakEven=1-feePercent/100>0?landed/(1-feePercent/100):0;
+
+ const quantity=Math.max(1,num('quantity'));
+
+ lastResult={landed,fees,profit,margin,roi,breakEven,quantity,revenue:selling*quantity,totalProfit:profit*quantity};
+
+ $('landed').textContent=money(landed);
+
+ $('fees').textContent=money(fees);
+
+ $('profit').textContent=money(profit);
+
+ $('margin').textContent=margin.toFixed(1)+'%';
+
+ $('roi').textContent=roi.toFixed(1)+'%';
+
+ $('breakEven').textContent=money(breakEven);
+
+ $('totalProfit').textContent=money(profit*quantity);
+
+ $('revenue').textContent=money(selling*quantity);
+
+ $('profit').className=profit>=0?'good':'';
+
+ $('warning').textContent=feePercent>=100?'Warning: selling fees must be below 100%.':profit<0?'Warning: this product currently loses money per unit.':'';
+
+ return lastResult;
+
 }
+
+$('calculate').onclick=calculate;
+
 ids.forEach(id=>$(id).addEventListener('input',calculate));
-function values(){const c=calculate();return {name:$('name').value||'Untitled',...c,date:new Date().toISOString()}}
-function renderHistory(){const a=JSON.parse(localStorage.getItem('cpa_scenarios')||'[]');if(!a.length){$('history').textContent='No saved scenarios yet.';return}
- $('history').innerHTML='<table><thead><tr><th>Product</th><th>Landed</th><th>Profit/unit</th><th>Margin</th></tr></thead><tbody>'+a.slice().reverse().map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${money(x.landed)}</td><td>${money(x.net)}</td><td>${x.margin.toFixed(1)}%</td></tr>`).join('')+'</tbody></table>'}
+
+$('currency').addEventListener('change',()=>{
+
+ const defaults={CNY:0.138,USD:1,EUR:1.08,RUB:0.011};
+
+ $('rate').value=defaults[$('currency').value];
+
+ $('rateStatus').textContent='Manual rate selected';
+
+ calculate();
+
+});
+
+$('refresh').onclick=async()=>{
+
+ $('rateStatus').textContent='Loading reference rates...';
+
+ try{
+
+  const response=await fetch('https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,EUR,RUB');
+
+  if(!response.ok)throw new Error('Rate service unavailable');
+
+  const data=await response.json();
+
+  const usd=data.rates.USD;
+
+  const currency=$('currency').value;
+
+  const rates={CNY:usd,USD:1,EUR:usd/data.rates.EUR,RUB:usd/data.rates.RUB};
+
+  $('rate').value=rates[currency].toFixed(6);
+
+  $('rateStatus').textContent='Reference rates updated: '+data.date;
+
+  localStorage.setItem('cpa_rates',JSON.stringify({rates,date:data.date,saved:Date.now()}));
+
+  calculate();
+
+ }catch(e){
+
+  $('rateStatus').textContent='Could not update. Please use a manual rate.';
+
+ }
+
+};
+
+(function loadRates(){
+
+ try{
+
+  const saved=JSON.parse(localStorage.getItem('cpa_rates')||'null');
+
+  if(saved&&Date.now()-saved.saved<86400000){
+
+   $('rate').value=saved.rates[$('currency').value].toFixed(6);
+
+   $('rateStatus').textContent='Cached reference rates: '+saved.date;
+
+  }
+
+ }catch(e){}
+
+ calculate();
+
+})();
+
+function getHistory(){try{return JSON.parse(localStorage.getItem('cpa_history')||'[]')}catch(e){return[]}}
+
+function renderHistory(){
+
+ const h=getHistory();
+
+ $('history').innerHTML=h.length?h.map((x,i)=>'<p><b>'+escapeHtml(x.name)+'</b> — '+money(x.profit)+' per unit <button class="secondary" onclick="loadScenario('+i+')">Load</button></p>').join(''):'<small>No saved scenarios yet.</small>';
+
+}
+
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('save').onclick=()=>{const a=JSON.parse(localStorage.getItem('cpa_scenarios')||'[]');a.push(values());localStorage.setItem('cpa_scenarios',JSON.stringify(a.slice(-50)));renderHistory()};
-$('csv').onclick=()=>{const v=values(), rows=[['Metric','Value'],['Product',v.name],['Landed cost per unit',v.landed],['Net profit per unit',v.net],['Net margin %',v.margin],['ROI %',v.roi],['Break-even price',v.be],['Units',v.units],['Order profit',v.net*v.units]];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chinaprofit-calculation.csv';a.click();URL.revokeObjectURL(url)};
-$('reset').onclick=()=>{const d={name:'Sample product',purchase:35,fx:.138,shipping:8,shipfx:.138,customs:.5,other:.3,price:19.99,fee:15,ads:8,sellcost:2,units:100};Object.entries(d).forEach(([k,v])=>$(k).value=v);calculate()};
-calculate();renderHistory();
-</script></body></html>
+
+$('save').onclick=()=>{
+
+ const name=prompt('Scenario name:','My product');
+
+ if(!name)return;
+
+ const item={name,values:Object.fromEntries(ids.map(id=>[id,$(id).value])),profit:calculate().profit};
+
+ const h=getHistory();h.unshift(item);
+
+ localStorage.setItem('cpa_history',JSON.stringify(h.slice(0,20)));
+
+ renderHistory();
+
+};
+
+window.loadScenario=i=>{
+
+ const x=getHistory()[i];if(!x)return;
+
+ ids.forEach(id=>$(id).value=x.values[id]);
+
+ calculate();
+
+};
+
+$('export').onclick=()=>{
+
+ const r=calculate();
+
+ const rows=[['Metric','Value'],...Object.entries(r)];
+
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+
+ const a=document.createElement('a');
+
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+
+ a.download='chinaprofit-report.csv';a.click();URL.revokeObjectURL(a.href);
+
+};
+
+renderHistory();
+
+</script>
+
+</body>
+
+</html>
