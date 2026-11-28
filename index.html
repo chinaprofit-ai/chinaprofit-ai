@@ -366,6 +366,151 @@ renderHistory();
 
 </script>
 
+<!-- ChinaProfit AI: Supabase authentication -->
+<section class="panel" id="accountPanel">
+  <h2>My account</h2>
+  <p id="authStatus">Sign in or create your account.</p>
+  <div class="grid">
+    <div>
+      <label>Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com">
+    </div>
+    <div>
+      <label>Password</label>
+      <input id="authPassword" type="password" placeholder="At least 6 characters">
+    </div>
+  </div>
+  <div class="actions">
+    <button id="signUpBtn">Create account</button>
+    <button id="signInBtn" class="secondary">Sign in</button>
+    <button id="signOutBtn" class="secondary" style="display:none">Sign out</button>
+  </div>
+  <p id="authMessage"></p>
+  <h2>My cloud calculations</h2>
+  <div id="cloudCalculations"><small>Sign in to see your saved calculations.</small></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = window.supabase.createClient(
+  'https://xcagpxklalufryxmvdig.supabase.co',
+  'sb_publishable_09sWkfuSJWMuI9G6ZMga8w_x-SNJ8KE'
+);
+
+const authMessage = document.getElementById('authMessage');
+const authStatus = document.getElementById('authStatus');
+const cloudList = document.getElementById('cloudCalculations');
+
+async function refreshAccount() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (user) {
+    authStatus.textContent = 'Signed in as ' + user.email;
+    document.getElementById('signOutBtn').style.display = 'inline-block';
+    cloudList.textContent = 'Loading calculations...';
+
+    const { data, error } = await supabaseClient
+      .from('saved_calculations')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      cloudList.textContent = 'Could not load calculations: ' + error.message;
+      return;
+    }
+
+    cloudList.innerHTML = '';
+    if (!data.length) {
+      cloudList.textContent = 'No cloud calculations yet.';
+    } else {
+      data.forEach(item => {
+        const p = document.createElement('p');
+        p.textContent = item.name + ' — ' +
+          (item.results.profit ?? 0).toFixed(2) + ' USD profit per unit';
+        cloudList.appendChild(p);
+      });
+    }
+  } else {
+    authStatus.textContent = 'Sign in or create your account.';
+    document.getElementById('signOutBtn').style.display = 'none';
+    cloudList.textContent = 'Sign in to see your saved calculations.';
+  }
+}
+
+document.getElementById('signUpBtn').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  if (!email || password.length < 6) {
+    authMessage.textContent = 'Enter an email and a password of at least 6 characters.';
+    return;
+  }
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: 'https://chinaprofit-ai.github.io/chinaprofit-ai/'
+    }
+  });
+  authMessage.textContent = error
+    ? error.message
+    : 'Registration started. Check your email to confirm your account.';
+};
+
+document.getElementById('signInBtn').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  authMessage.textContent = error ? error.message : 'Signed in successfully!';
+  if (!error) await refreshAccount();
+};
+
+document.getElementById('signOutBtn').onclick = async () => {
+  await supabaseClient.auth.signOut();
+  authMessage.textContent = 'Signed out.';
+  await refreshAccount();
+};
+
+document.getElementById('save').onclick = async () => {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) {
+    authMessage.textContent = 'Please sign in before saving to the cloud.';
+    document.getElementById('accountPanel').scrollIntoView();
+    return;
+  }
+
+  const name = prompt('Name this calculation:', 'My product');
+  if (!name) return;
+
+  const inputs = {};
+  ['currency','rate','purchase','shipping','customs','other',
+   'selling','marketFee','paymentFee','ads','otherFee','quantity']
+    .forEach(id => inputs[id] = document.getElementById(id).value);
+
+  const results = calculate();
+
+  const { error } = await supabaseClient
+    .from('saved_calculations')
+    .insert({
+      user_id: user.id,
+      name,
+      inputs,
+      results
+    });
+
+  authMessage.textContent = error
+    ? 'Save failed: ' + error.message
+    : 'Calculation saved to your cloud account!';
+
+  if (!error) await refreshAccount();
+};
+
+supabaseClient.auth.onAuthStateChange(() => {
+  refreshAccount();
+});
+
+refreshAccount();
+</script>
+
 </body>
 
 </html>
