@@ -511,6 +511,68 @@ supabaseClient.auth.onAuthStateChange(() => {
 refreshAccount();
 </script>
 
+<section class="panel" id="planPanel">
+  <h2>My plan</h2>
+  <p id="planStatus">Loading your plan...</p>
+  <p id="planUsage"></p>
+  <p id="planUpgrade">Pro — $9.99/month</p>
+</section>
+
+<script>
+async function loadPlanInfo() {
+  const status = document.getElementById('planStatus');
+  const usage = document.getElementById('planUsage');
+
+  const { data: userData } =
+    await supabaseClient.auth.getUser();
+
+  if (!userData.user) {
+    status.textContent = 'Sign in to view your plan.';
+    usage.textContent = '';
+    return;
+  }
+
+  const userId = userData.user.id;
+
+  const { data: planData, error: planError } =
+    await supabaseClient
+      .from('user_plans')
+      .select('plan, status')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+  if (planError || !planData) {
+    status.textContent = 'Could not load your plan.';
+    return;
+  }
+
+  const { count, error: countError } =
+    await supabaseClient
+      .from('saved_calculations')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId);
+
+  if (countError) {
+    status.textContent = 'Plan: ' + planData.plan.toUpperCase();
+    usage.textContent = 'Could not load usage.';
+    return;
+  }
+
+  const isPro =
+    planData.plan === 'pro' &&
+    planData.status === 'active';
+
+  status.textContent =
+    'Current plan: ' + (isPro ? 'PRO' : 'FREE');
+
+  usage.textContent = isPro
+    ? 'Saved calculations: ' + count + ' / Unlimited'
+    : 'Saved calculations: ' + count + ' / 5';
+}
+
+loadPlanInfo();
+</script>
+
 </body>
 
 </html>
